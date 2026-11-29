@@ -167,8 +167,8 @@ class NewsAPIRequestHandler(http.server.SimpleHTTPRequestHandler):
 
         csp = (
             "default-src 'self'; "
-            f"script-src 'self' https://cdn.tailwindcss.com 'nonce-{nonce}'; "
-            "style-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://fonts.googleapis.com; "
+            f"script-src 'self' 'nonce-{nonce}'; "
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
             "font-src 'self' https://fonts.gstatic.com; "
             "img-src 'self' data: https:; "
             "connect-src 'self' https://api.groq.com; "
