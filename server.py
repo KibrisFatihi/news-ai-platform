@@ -16,10 +16,12 @@ Endpoints:
 """
 from __future__ import annotations
 
+import base64
 import http.server
 import json
 import logging
 import os
+import secrets
 import socket
 import socketserver
 import sys
@@ -114,15 +116,85 @@ class NewsAPIRequestHandler(http.server.SimpleHTTPRequestHandler):
     def handle_one_request(self):
         super().handle_one_request()
 
-    def _security_headers(self) -> None:
-        """Add security headers to every response."""
+    def _security_headers(self, nonce: Optional[str] = None) -> None:
+        """Add security headers to every response.
+
+        When ``nonce`` is provided, script-src uses 'nonce-<value>' instead of
+        'unsafe-inline'. This is used for index.html where the inline script
+        is dynamically tagged with the same nonce.
+        """
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
-        # CSP rapor modu — önce sadece raporla, sonra engellemeye geç
-        self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; img-src 'self' data: https:; connect-src 'self' https://api.groq.com; frame-ancestors 'none';")
+
+        # Build CSP
+        script_src = "'self' https://cdn.tailwindcss.com"
+        if nonce:
+            script_src += f" 'nonce-{nonce}'"
+        else:
+            script_src += " 'unsafe-inline'"  # fallback for static assets without nonce injection
+
+        csp = (
+            f"default-src 'self'; script-src {script_src}; "
+            "style-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://fonts.googleapis.com; "
+            "font-src 'self' https://fonts.gstatic.com; "
+            "img-src 'self' data: https:; "
+            "connect-src 'self' https://api.groq.com; "
+            "frame-ancestors 'none'"
+        )
+        self.send_header("Content-Security-Policy", csp)
+
         # HSTS — sadece HTTPS'li Render domaini için
         self.send_header("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+
+    def _serve_index_with_nonce(self, request_id: str, request_start: float) -> None:
+        """Serve frontend/index.html with a per-request CSP nonce injected into the inline <script> tag.
+
+        The nonce is generated once per request, written into both the
+        Content-Security-Policy header and the <script nonce="..."> attribute
+        so that the browser executes only the server-authored inline script.
+        """
+        nonce = base64.b64encode(secrets.token_bytes(16)).decode('utf-8')
+
+        csp = (
+            "default-src 'self'; "
+            f"script-src 'self' https://cdn.tailwindcss.com 'nonce-{nonce}'; "
+            "style-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://fonts.googleapis.com; "
+            "font-src 'self' https://fonts.gstatic.com; "
+            "img-src 'self' data: https:; "
+            "connect-src 'self' https://api.groq.com; "
+            "frame-ancestors 'none'"
+        )
+
+        try:
+            index_path = Path(cfg.frontend_dir) / "index.html"
+            with open(index_path, 'r', encoding='utf-8') as f:
+                html = f.read()
+
+            # Inject nonce into the inline application script (not the Tailwind CDN script)
+            html = html.replace('<script id="app-script">', f'<script nonce="{nonce}" id="app-script">', 1)
+
+            html_bytes = html.encode('utf-8')
+
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(html_bytes)))
+            self.send_header("Content-Security-Policy", csp)
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
+            self.send_header("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+            self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
+            self.end_headers()
+            self.wfile.write(html_bytes)
+            self.log_request_with_timing("GET", "/index.html", 200, request_start, request_id)
+        except FileNotFoundError:
+            self._send_response(404, {}, {"success": False, "error": "Not found", "request_id": request_id})
+            self.log_request_with_timing("GET", "/index.html", 404, request_start, request_id)
+        except Exception as e:
+            logger.error(f"Serve index.html error [{request_id}]: {e}")
+            self._send_response(500, {}, {"success": False, "error": "Internal server error", "request_id": request_id})
+            self.log_request_with_timing("GET", "/index.html", 500, request_start, request_id)
 
     def _get_client_ip(self) -> str:
         """Return the real client IP, preferring X-Forwarded-For when behind a proxy (e.g. Render)."""
@@ -236,8 +308,14 @@ class NewsAPIRequestHandler(http.server.SimpleHTTPRequestHandler):
             if path == "/":
                 self.send_response(302)
                 self.send_header("Location", "/index.html")
+                self._security_headers()
                 self.end_headers()
                 self.log_request_with_timing("GET", path, 302, request_start, request_id)
+                return
+
+            # Serve index.html with per-request CSP nonce
+            if path == "/index.html":
+                self._serve_index_with_nonce(request_id, request_start)
                 return
 
             # API: Get News
