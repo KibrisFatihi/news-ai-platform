@@ -2,7 +2,7 @@ services:
   - type: web
     name: news-ai-platform
     env: python
-    buildCommand: pip install -r requirements.txt
+    buildCommand: npm install && npm run build:css && pip install -r requirements.txt
     startCommand: python server.py
     envVars:
       - key: CORS_ALLOWED_ORIGINS
