@@ -155,8 +155,6 @@ class NewsAPIRequestHandler(http.server.SimpleHTTPRequestHandler):
         )
         # Çapraz-origin pencerelerle window nesnesi paylaşımını kısıtla (tabnabbing vb.)
         self.send_header("Cross-Origin-Opener-Policy", "same-origin")
-        # Sayfaya yalnızca CORP korumalı kaynaklar yerleştirilebilir
-        self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
 
     def _serve_index_with_nonce(self, request_id: str, request_start: float) -> None:
         """Serve frontend/index.html with a per-request CSP nonce injected into the inline <script> tag.
