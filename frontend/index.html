@@ -83,14 +83,14 @@
 
       <!-- Kategori Sekmeleri -->
       <nav aria-label="Kategori filtresi" class="flex items-center gap-6 overflow-x-auto no-scrollbar border-t border-stone-200 text-xs font-medium" id="categoryFilters">
-        <button onclick="filterCategory('Tümü')" aria-label="Tüm kategoriler" class="cat-btn py-3 border-b-2 border-[#B91C1C] text-[#B91C1C] font-bold whitespace-nowrap transition-colors">Tümü</button>
-        <button onclick="filterCategory('Savunma & Teknoloji')" aria-label="Savunma ve Teknoloji kategorisi" class="cat-btn py-3 border-b-2 border-transparent text-stone-600 hover:text-[#B91C1C] whitespace-nowrap transition-colors">Savunma & Teknoloji</button>
-        <button onclick="filterCategory('Bilim')" aria-label="Bilim kategorisi" class="cat-btn py-3 border-b-2 border-transparent text-stone-600 hover:text-[#B91C1C] whitespace-nowrap transition-colors">Bilim</button>
-        <button onclick="filterCategory('Ekonomi')" aria-label="Ekonomi kategorisi" class="cat-btn py-3 border-b-2 border-transparent text-stone-600 hover:text-[#B91C1C] whitespace-nowrap transition-colors">Ekonomi</button>
-        <button onclick="filterCategory('Politika & Gündem')" aria-label="Politika ve Gündem kategorisi" class="cat-btn py-3 border-b-2 border-transparent text-stone-600 hover:text-[#B91C1C] whitespace-nowrap transition-colors">Politika & Gündem</button>
-        <button onclick="filterCategory('Dünya')" aria-label="Dünya kategorisi" class="cat-btn py-3 border-b-2 border-transparent text-stone-600 hover:text-[#B91C1C] whitespace-nowrap transition-colors">Dünya</button>
-        <button onclick="filterCategory('Spor')" aria-label="Spor kategorisi" class="cat-btn py-3 border-b-2 border-transparent text-stone-600 hover:text-[#B91C1C] whitespace-nowrap transition-colors">Spor</button>
-        <button onclick="filterCategory('Genel Gündem')" aria-label="Genel Gündem kategorisi" class="cat-btn py-3 border-b-2 border-transparent text-stone-600 hover:text-[#B91C1C] whitespace-nowrap transition-colors">Genel Gündem</button>
+        <button data-category="Tümü" aria-label="Tüm kategoriler" class="cat-btn py-3 border-b-2 border-[#B91C1C] text-[#B91C1C] font-bold whitespace-nowrap transition-colors">Tümü</button>
+        <button data-category="Savunma & Teknoloji" aria-label="Savunma ve Teknoloji kategorisi" class="cat-btn py-3 border-b-2 border-transparent text-stone-600 hover:text-[#B91C1C] whitespace-nowrap transition-colors">Savunma & Teknoloji</button>
+        <button data-category="Bilim" aria-label="Bilim kategorisi" class="cat-btn py-3 border-b-2 border-transparent text-stone-600 hover:text-[#B91C1C] whitespace-nowrap transition-colors">Bilim</button>
+        <button data-category="Ekonomi" aria-label="Ekonomi kategorisi" class="cat-btn py-3 border-b-2 border-transparent text-stone-600 hover:text-[#B91C1C] whitespace-nowrap transition-colors">Ekonomi</button>
+        <button data-category="Politika & Gündem" aria-label="Politika ve Gündem kategorisi" class="cat-btn py-3 border-b-2 border-transparent text-stone-600 hover:text-[#B91C1C] whitespace-nowrap transition-colors">Politika & Gündem</button>
+        <button data-category="Dünya" aria-label="Dünya kategorisi" class="cat-btn py-3 border-b-2 border-transparent text-stone-600 hover:text-[#B91C1C] whitespace-nowrap transition-colors">Dünya</button>
+        <button data-category="Spor" aria-label="Spor kategorisi" class="cat-btn py-3 border-b-2 border-transparent text-stone-600 hover:text-[#B91C1C] whitespace-nowrap transition-colors">Spor</button>
+        <button data-category="Genel Gündem" aria-label="Genel Gündem kategorisi" class="cat-btn py-3 border-b-2 border-transparent text-stone-600 hover:text-[#B91C1C] whitespace-nowrap transition-colors">Genel Gündem</button>
       </nav>
     </div>
   </header>
@@ -101,7 +101,7 @@
     <!-- Bildirim Çubuğu -->
     <div id="toastMessage" class="hidden mb-6 px-4 py-3 bg-white border-l-4 border-[#B91C1C] border-y border-r border-stone-200 text-stone-800 text-xs flex items-center justify-between" aria-live="polite" aria-atomic="true">
       <span id="toastText" class="font-medium">İşlem tamamlandı.</span>
-      <button onclick="hideToast()" class="text-stone-400 hover:text-[#B91C1C] font-semibold ml-4">Kapat</button>
+      <button id="hideToastBtn" data-action="hideToast" class="text-stone-400 hover:text-[#B91C1C] font-semibold ml-4">Kapat</button>
     </div>
 
     <!-- Manşet Vitrini (Lead + 2 İkincil Haber) -->
@@ -211,7 +211,7 @@
           <h3 class="font-editorial text-2xl font-bold text-stone-950">Türkiye Hava Durumu — Tüm İller</h3>
           <p id="weatherModalSubtitle" class="text-xs text-stone-500 mt-0.5">Büyükşehirler ve bölgesel merkezlerde anlık sıcaklık ve rüzgar verileri</p>
         </div>
-        <button onclick="toggleWeatherModal()" class="text-stone-400 hover:text-stone-800 text-xl leading-none px-2">&times;</button>
+        <button data-action="toggleWeatherModal" class="text-stone-400 hover:text-stone-800 text-xl leading-none px-2">&times;</button>
       </div>
 
       <div id="weatherModalGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 overflow-y-auto pr-1 py-1">
@@ -224,13 +224,13 @@
           <a id="weatherSourceLink" href="https://www.mgm.gov.tr/tahmin/il-ve-ilceler.aspx" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#B91C1C] hover:underline">
             Meteoroloji Kaynağına Git ↗
           </a>
-          <button onclick="toggleWeatherModal()" class="px-3.5 py-1.5 font-medium text-white bg-stone-800 hover:bg-stone-950 rounded transition-colors">Kapat</button>
+          <button data-action="toggleWeatherModal" class="px-3.5 py-1.5 font-medium text-white bg-stone-800 hover:bg-stone-950 rounded transition-colors">Kapat</button>
         </div>
       </div>
     </div>
   </div>
 
-  <script>
+  <script id="app-script">
     let allNews = [];
     let weatherData = null;
     let currentCategory = 'Tümü';
@@ -390,7 +390,7 @@
         </p>
 
         <div class="flex items-center justify-between pt-2 border-t border-stone-100 text-xs">
-          <button onclick="toggleWeatherModal()" class="font-semibold text-stone-800 hover:text-[#B91C1C] transition-colors">
+          <button data-action="toggleWeatherModal" class="font-semibold text-stone-800 hover:text-[#B91C1C] transition-colors">
             Tüm Şehirler (${cities.length} İl) ▾
           </button>
           <a href="${sourceUrl}" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#B91C1C] hover:underline">
@@ -541,7 +541,6 @@
               <div class="news-thumb-wrap aspect-[16/9] w-full bg-stone-100 overflow-hidden border-b border-stone-200 relative">
                 <a href="${leadLink}" target="_blank" rel="noopener noreferrer" class="block w-full h-full">
                   <img src="${esc(leadImg)}" alt="${esc(lead.title)}" loading="eager"
-                    onerror="this.closest('.news-thumb-wrap').remove()"
                     class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300" />
                 </a>
                 ${leadPending ? '<div class="absolute inset-0 bg-amber-50/50 flex items-center justify-center"><span class="text-xs font-bold text-amber-800 px-2 py-1 bg-white/90 rounded">Özet hazırlanıyor...</span></div>' : ''}
@@ -613,8 +612,7 @@
                     ${img ? `
                       <div class="news-thumb-wrap w-24 sm:w-28 aspect-[4/3] shrink-0 bg-stone-100 rounded overflow-hidden border border-stone-200 relative">
                         <img src="${esc(img)}" alt="${esc(item.title)}" loading="lazy"
-                          onerror="this.closest('.news-thumb-wrap').remove()"
-                          class="w-full h-full object-cover" />
+                                class="w-full h-full object-cover" />
                         ${pending ? '<div class="absolute inset-0 bg-amber-50/50 flex items-center justify-center"><span class="text-[9px] font-bold text-amber-800 px-1.5 py-0.5 bg-white/90 rounded">Bekliyor</span></div>' : ''}
                       </div>
                     ` : ''}
@@ -698,7 +696,7 @@
           categoryBody.innerHTML = `<span class="text-xs text-stone-400">Kategori yok.</span>`;
         } else {
           categoryBody.innerHTML = entries.map(([cat, count]) => `
-            <button onclick="filterCategory('${esc(cat).replace(/'/g, "\\'")}')"
+            <button data-category="${esc(cat)}"
               class="px-2.5 py-1 text-[11px] rounded border ${currentCategory === cat ? 'bg-[#B91C1C] text-white border-[#B91C1C]' : 'bg-[#FAF8F5] text-stone-700 border-stone-200 hover:border-[#B91C1C] hover:text-[#B91C1C]'} transition-colors">
               ${esc(cat)} <span class="opacity-75">(${count})</span>
             </button>
@@ -718,9 +716,9 @@
           sourceBody.innerHTML = `<span class="text-xs text-stone-400">Kaynak yok.</span>`;
         } else {
           sourceBody.innerHTML = [
-            `<button onclick="filterSource('Tümü')" class="px-2.5 py-1 text-[11px] rounded border ${currentSource === 'Tümü' ? 'bg-[#B91C1C] text-white border-[#B91C1C]' : 'bg-[#FAF8F5] text-stone-700 border-stone-200 hover:border-[#B91C1C] hover:text-[#B91C1C]'} transition-colors">Tümü</button>`,
+            `<button data-source="Tümü" class="px-2.5 py-1 text-[11px] rounded border ${currentSource === 'Tümü' ? 'bg-[#B91C1C] text-white border-[#B91C1C]' : 'bg-[#FAF8F5] text-stone-700 border-stone-200 hover:border-[#B91C1C] hover:text-[#B91C1C]'} transition-colors">Tümü</button>`,
             ...srcEntries.map(([src, count]) => `
-              <button onclick="filterSource('${esc(src).replace(/'/g, "\\'")}')"
+              <button data-source="${esc(src)}"
                 class="px-2.5 py-1 text-[11px] rounded border ${currentSource === src ? 'bg-[#B91C1C] text-white border-[#B91C1C]' : 'bg-[#FAF8F5] text-stone-700 border-stone-200 hover:border-[#B91C1C] hover:text-[#B91C1C]'} transition-colors truncate max-w-[120px]">
                 ${esc(src)} <span class="opacity-75">(${count})</span>
               </button>
@@ -860,7 +858,6 @@
             ${imgUrl ? `
               <a href="${safeLink}" target="_blank" rel="noopener noreferrer" class="news-thumb-wrap w-full sm:w-44 md:w-48 aspect-[16/10] shrink-0 bg-stone-100 rounded overflow-hidden border border-stone-200 block relative">
                 <img src="${esc(imgUrl)}" alt="${esc(item.title)}" loading="lazy"
-                  onerror="this.closest('.news-thumb-wrap').remove()"
                   class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300" />
                 ${pending ? '<div class="absolute inset-0 bg-amber-50/50 flex items-center justify-center"><span class="text-xs font-bold text-amber-800 px-2 py-1 bg-white/90 rounded">Özet bekleniyor</span></div>' : ''}
               </a>
@@ -872,8 +869,8 @@
 
     function filterCategory(cat) {
       currentCategory = cat;
-      document.querySelectorAll('.cat-btn').forEach(btn => {
-        if (btn.innerText === cat) {
+      document.querySelectorAll('.cat-btn, button[data-category]').forEach(btn => {
+        if (btn.dataset.category === cat) {
           btn.className = 'cat-btn py-3 border-b-2 border-[#B91C1C] text-[#B91C1C] font-bold whitespace-nowrap transition-colors';
         } else {
           btn.className = 'cat-btn py-3 border-b-2 border-transparent text-stone-600 hover:text-[#B91C1C] whitespace-nowrap transition-colors';
@@ -906,6 +903,43 @@
         loadNews(true);
       }
     });
+
+    // === CSP-safe event delegation (no inline onclick) ===
+    // Kategori filtreleri — statik header
+    document.getElementById('categoryFilters')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-category]');
+      if (btn) filterCategory(btn.dataset.category);
+    });
+
+    // Kategori chip'leri — JS ile render edilen sidebar
+    document.getElementById('categoryBody')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-category]');
+      if (btn) filterCategory(btn.dataset.category);
+    });
+
+    // Kaynak chip'leri — JS ile render edilen sidebar
+    document.getElementById('sourceBody')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-source]');
+      if (btn) filterSource(btn.dataset.source);
+    });
+
+    // Hava durumu modalı aç/kapat
+    document.querySelectorAll('[data-action="toggleWeatherModal"]').forEach((btn) => {
+      btn.addEventListener('click', toggleWeatherModal);
+    });
+
+    // Toast kapat
+    document.getElementById('hideToastBtn')?.addEventListener('click', hideToast);
+
+    // İmaj hata yakalama (onerror yerine capture-phase event delegation)
+    const handleImgError = (e) => {
+      if (e.target.matches('img')) {
+        e.target.closest('.news-thumb-wrap')?.remove();
+      }
+    };
+    document.getElementById('newsGrid')?.addEventListener('error', handleImgError, true);
+    document.getElementById('weatherModalGrid')?.addEventListener('error', handleImgError, true);
+    document.getElementById('heroSection')?.addEventListener('error', handleImgError, true);
   </script>
 </body>
 </html>
