@@ -127,8 +127,8 @@ class NewsAPIRequestHandler(http.server.SimpleHTTPRequestHandler):
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
 
-        # Build CSP
-        script_src = "'self' https://cdn.tailwindcss.com"
+        # Build CSP (Tailwind CDN removed — styles served from same-origin compiled CSS)
+        script_src = "'self'"
         if nonce:
             script_src += f" 'nonce-{nonce}'"
         else:
@@ -136,7 +136,7 @@ class NewsAPIRequestHandler(http.server.SimpleHTTPRequestHandler):
 
         csp = (
             f"default-src 'self'; script-src {script_src}; "
-            "style-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://fonts.googleapis.com; "
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
             "font-src 'self' https://fonts.gstatic.com; "
             "img-src 'self' data: https:; "
             "connect-src 'self' https://api.groq.com; "
@@ -167,8 +167,8 @@ class NewsAPIRequestHandler(http.server.SimpleHTTPRequestHandler):
 
         csp = (
             "default-src 'self'; "
-            f"script-src 'self' https://cdn.tailwindcss.com 'nonce-{nonce}'; "
-            "style-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://fonts.googleapis.com; "
+            f"script-src 'self' 'nonce-{nonce}'; "
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
             "font-src 'self' https://fonts.gstatic.com; "
             "img-src 'self' data: https:; "
             "connect-src 'self' https://api.groq.com; "

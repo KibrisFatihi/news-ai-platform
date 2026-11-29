@@ -1,0 +1,15 @@
+{
+  "name": "news-ai-platform",
+  "version": "2.0.0",
+  "private": true,
+  "description": "AI News Platform — Turkish news aggregator with Groq LLM summarization",
+  "scripts": {
+    "build:css": "tailwindcss -i ./frontend/src/input.css -o ./frontend/dist/output.css --minify",
+    "dev:css": "tailwindcss -i ./frontend/src/input.css -o ./frontend/dist/output.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.0",
+    "postcss": "^8.4.0",
+    "autoprefixer": "^10.4.0"
+  }
+}

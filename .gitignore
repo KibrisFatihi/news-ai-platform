@@ -15,6 +15,10 @@ venv/
 env/
 ENV/
 
+# Node.js
+node_modules/
+package-lock.json
+
 # IDE
 .vscode/
 .idea/
@@ -42,4 +46,5 @@ graphify-out/
 # Distribution
 dist/
 build/
+frontend/dist/
 *.egg-info/

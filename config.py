@@ -183,7 +183,7 @@ class ServerConfig:
     )
     cors_allowed_methods: list[str] = field(default_factory=lambda: ["GET", "POST", "OPTIONS"])
     cors_allowed_headers: list[str] = field(default_factory=lambda: [
-        "Content-Type", "Authorization"
+        "Content-Type", "Authorization", "X-Groq-Api-Key", "X-Refresh-Token"
     ])
     # Cache
     cache_ttl_seconds: int = 300
