@@ -197,7 +197,7 @@ class ServerConfig:
     refresh_rate_limit_window: int = 600
     refresh_rate_limit_max: int = 1
     # Background scheduler
-    scheduler_interval_seconds: int = 30 * 60  # 30 minutes
+    scheduler_interval_seconds: int = 10 * 60  # 10 minutes
     # Pipeline timeout
     pipeline_timeout_seconds: int = 120
 

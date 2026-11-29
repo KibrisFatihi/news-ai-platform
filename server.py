@@ -365,7 +365,7 @@ def start_server():
         logger.info(f"Yenile API: http://localhost:{server_cfg.port}/api/refresh")
         logger.info(f"Health API: http://localhost:{server_cfg.port}/api/health")
         logger.info(f"Status API: http://localhost:{server_cfg.port}/api/status")
-        logger.info("🕐 Otomatik yenileme: Her 30 dakikada bir (arka planda)")
+        logger.info("🕐 Otomatik yenileme: Her 10 dakikada bir (arka planda)")
         logger.info("=" * 60)
 
         try:

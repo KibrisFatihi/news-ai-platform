@@ -45,7 +45,6 @@
       </div>
       <div class="flex items-center gap-3">
         <span id="headerWeatherMini" class="hidden sm:inline-flex items-center gap-2 text-red-100/90 font-medium"></span>
-        <span id="activeEngineBadge" class="inline-flex items-center gap-1.5 font-semibold text-white"></span>
       </div>
     </div>
   </div>
@@ -79,23 +78,6 @@
             </svg>
           </div>
 
-          <button
-            onclick="toggleKeyModal()"
-            aria-label="Groq API Anahtarı Ayarları"
-            class="px-3 py-2 text-xs font-medium text-stone-700 bg-white border border-stone-300 rounded hover:border-[#B91C1C] hover:text-[#B91C1C] transition-colors">
-            API Ayarı
-          </button>
-
-          <button
-            id="refreshBtn"
-            onclick="triggerRefresh()"
-            aria-label="Haber akışını yenile"
-            class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#B91C1C] rounded hover:bg-[#991B1B] active:bg-red-950 transition-colors">
-            <svg id="refreshIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-            </svg>
-            <span id="refreshBtnText">Yenile</span>
-          </button>
         </div>
       </div>
 
@@ -221,48 +203,6 @@
     </div>
   </footer>
 
-  <!-- API Anahtarı Penceresi -->
-  <div id="keyModal" class="hidden fixed inset-0 z-50 bg-stone-950/40 backdrop-blur-[1px] flex items-center justify-center p-4">
-    <div class="bg-[#FAF8F5] rounded-md max-w-md w-full p-6 border border-stone-300 shadow-lg">
-      <div class="flex items-center justify-between pb-3 border-b border-stone-200 mb-4">
-        <h3 class="font-editorial text-xl font-bold text-stone-950">Groq API Yapılandırması</h3>
-        <button onclick="toggleKeyModal()" class="text-stone-400 hover:text-stone-800 text-lg leading-none">&times;</button>
-      </div>
-
-      <p class="text-xs text-stone-600 mb-4 leading-relaxed">
-        Haber özetlerini <strong>Groq</strong> modelleriyle oluşturmak için ücretsiz API anahtarınızı girebilirsiniz. Anahtar yalnızca tarayıcınızda saklanır.
-      </p>
-
-      <div class="bg-white border-l-2 border-[#B91C1C] border-y border-r border-stone-200 p-3 text-[11px] text-stone-600 mb-4 leading-relaxed">
-        <strong>Not:</strong> Anahtar girilmediğinde sistem harici kota kullanmadan yerleşik özetleme motoru ile çalışır.
-      </div>
-
-      <div class="space-y-4">
-        <div>
-          <label class="block text-[11px] font-semibold text-stone-700 uppercase tracking-wider mb-1.5">Groq API Anahtarı (İsteğe Bağlı)</label>
-          <input 
-            id="groqApiKeyInput" 
-            type="password" 
-            placeholder="gsk_..." 
-            class="w-full px-3 py-2 text-xs bg-white border border-stone-300 rounded focus:outline-none focus:border-[#B91C1C] font-mono"
-          />
-        </div>
-
-        <div class="flex items-center justify-between text-xs">
-          <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer" class="text-[#B91C1C] font-semibold hover:underline">
-            Ücretsiz anahtar al (console.groq.com) ↗
-          </a>
-          <button onclick="clearApiKey()" class="text-stone-500 hover:text-[#B91C1C]">Anahtarı Temizle</button>
-        </div>
-
-        <div class="pt-4 border-t border-stone-200 flex items-center justify-end gap-2">
-          <button onclick="toggleKeyModal()" class="px-3.5 py-1.5 text-xs font-medium text-stone-600 hover:text-stone-900">İptal</button>
-          <button onclick="saveApiKey()" class="px-4 py-1.5 text-xs font-semibold text-white bg-[#B91C1C] hover:bg-[#991B1B] rounded transition-colors">Kaydet</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- Tüm Şehirler Hava Durumu Penceresi -->
   <div id="weatherModal" class="hidden fixed inset-0 z-50 bg-stone-950/40 backdrop-blur-[1px] flex items-center justify-center p-4">
     <div class="bg-[#FAF8F5] rounded-md max-w-2xl w-full p-6 border border-stone-300 shadow-lg max-h-[85vh] flex flex-col">
@@ -295,8 +235,6 @@
     let weatherData = null;
     let currentCategory = 'Tümü';
     let currentSource = 'Tümü';
-    let refreshToken = '';
-    let inMemoryApiKey = '';
     let autoRefreshEnabled = true;
     let autoRefreshInterval = null;
     let autoRefreshIntervalMs = 30000; // 30 seconds
@@ -365,74 +303,11 @@
       }
     }
 
-    function getSavedApiKey() {
-      try {
-        return localStorage.getItem('groq_api_key') || inMemoryApiKey;
-      } catch (e) {
-        return inMemoryApiKey;
-      }
-    }
-
-    function toggleKeyModal() {
-      const modal = document.getElementById('keyModal');
-      modal.classList.toggle('hidden');
-      if (!modal.classList.contains('hidden')) {
-        document.getElementById('groqApiKeyInput').value = getSavedApiKey();
-      }
-    }
-
     function toggleWeatherModal() {
       const modal = document.getElementById('weatherModal');
       modal.classList.toggle('hidden');
       if (!modal.classList.contains('hidden')) {
         renderWeatherModal();
-      }
-    }
-
-    function saveApiKey() {
-      const inputEl = document.getElementById('groqApiKeyInput');
-      const val = inputEl ? inputEl.value.trim() : '';
-      inMemoryApiKey = val;
-
-      try {
-        if (val) {
-          localStorage.setItem('groq_api_key', val);
-        } else {
-          localStorage.removeItem('groq_api_key');
-        }
-      } catch (e) {
-        console.warn("localStorage kısıtlı, oturum belleğine kaydedildi.");
-      }
-
-      if (val) {
-        showToast("Groq API anahtarı kaydedildi. Yenileme sırasında Groq modeli kullanılacak.");
-      } else {
-        showToast("API anahtarı temizlendi. Otomatik özetleme aktif.");
-      }
-      toggleKeyModal();
-      updateEngineBadge();
-    }
-
-    function clearApiKey() {
-      inMemoryApiKey = '';
-      try {
-        localStorage.removeItem('groq_api_key');
-      } catch (e) {}
-      const inputEl = document.getElementById('groqApiKeyInput');
-      if (inputEl) inputEl.value = '';
-      showToast("API anahtarı kaldırıldı. Otomatik özetlemeye geçildi.");
-      toggleKeyModal();
-      updateEngineBadge();
-    }
-
-    function updateEngineBadge() {
-      const badge = document.getElementById('activeEngineBadge');
-      if (!badge) return;
-      const hasKey = !!getSavedApiKey();
-      if (hasKey) {
-        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span> 3 Hybrid Groq Modeli';
-      } else {
-        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-white"></span> Otomatik Özet';
       }
     }
 
@@ -454,18 +329,6 @@
       const uniqueSources = new Set(articles.map(a => a.source).filter(Boolean)).size;
       if (uniqueSources > 0) {
         document.getElementById('sourceCount').innerText = uniqueSources;
-      }
-    }
-
-    async function fetchRefreshToken() {
-      try {
-        const res = await fetch('/api/status');
-        const data = await res.json();
-        if (data.refresh_token) {
-          refreshToken = data.refresh_token;
-        }
-      } catch (e) {
-        console.error("Refresh token alınamadı:", e);
       }
     }
 
@@ -608,7 +471,7 @@
         grid.innerHTML = `
           <div class="py-16 px-6 text-center">
             <p class="font-editorial text-lg font-semibold text-[#B91C1C]">Haber akışı yüklenemedi</p>
-            <p class="text-xs text-stone-500 mt-1">${esc(e.message)} — Sunucu terminalini kontrol edip Yenile butonuna basın.</p>
+            <p class="text-xs text-stone-500 mt-1">${esc(e.message)} — Sunucu terminalini kontrol edin.</p>
           </div>
         `;
       }
@@ -618,7 +481,7 @@
     function startAutoRefresh() {
       if (autoRefreshInterval) return;
       autoRefreshInterval = setInterval(() => {
-        if (autoRefreshEnabled && !document.getElementById('refreshBtn').disabled) {
+        if (autoRefreshEnabled) {
           loadNews(true); // silent=true - don't show toast on 304
         }
       }, autoRefreshIntervalMs);
@@ -643,62 +506,6 @@
         // Re-fetch to get completed summaries
         loadNews(true);
       }, 5000); // Check every 5 seconds for completed summaries
-    }
-
-    async function sendRefreshRequest(apiKey) {
-      return await fetch('/api/refresh', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Groq-Api-Key': apiKey,
-          'X-Refresh-Token': refreshToken
-        },
-        body: JSON.stringify({ api_key: apiKey })
-      });
-    }
-
-    async function triggerRefresh() {
-      const refreshBtn = document.getElementById('refreshBtn');
-      const refreshIcon = document.getElementById('refreshIcon');
-      const refreshText = document.getElementById('refreshBtnText');
-
-      refreshBtn.disabled = true;
-      refreshBtn.classList.add('opacity-70', 'cursor-not-allowed');
-      refreshIcon.classList.add('animate-spin');
-      refreshText.innerText = "Taranıyor...";
-
-      const apiKey = getSavedApiKey();
-
-      try {
-        if (!refreshToken) {
-          await fetchRefreshToken();
-        }
-
-        let response = await sendRefreshRequest(apiKey);
-
-        if (response.status === 401) {
-          await fetchRefreshToken();
-          response = await sendRefreshRequest(apiKey);
-        }
-
-        const result = await response.json();
-        if (result.success && result.articles) {
-          allNews = result.articles;
-          updateCounters(allNews);
-          renderNews();
-          showToast(`${result.count} haber güncellendi ve özetlendi.`);
-        } else {
-          showToast(result.error || "Yenileme tamamlandı ancak yeni haber bulunamadı.");
-        }
-      } catch (err) {
-        console.error("Yenileme hatası:", err);
-        showToast("Haberler yenilenirken bağlantı hatası oluştu.");
-      } finally {
-        refreshBtn.disabled = false;
-        refreshBtn.classList.remove('opacity-70', 'cursor-not-allowed');
-        refreshIcon.classList.remove('animate-spin');
-        refreshText.innerText = "Yenile";
-      }
     }
 
     function renderHero(heroItems) {
@@ -966,7 +773,7 @@
         grid.innerHTML = `
           <div class="py-16 px-6 text-center">
             <p class="font-editorial text-lg font-semibold text-stone-800">Eşleşen haber bulunamadı</p>
-            <p class="text-xs text-stone-500 mt-1">Arama terimini değiştirebilir veya sağ üstten akışı yenileyebilirsiniz.</p>
+            <p class="text-xs text-stone-500 mt-1">Arama terimini değiştirebilirsiniz.</p>
           </div>
         `;
         return;
@@ -1082,8 +889,6 @@
 
     document.getElementById('searchInput').addEventListener('input', renderNews);
 
-    updateEngineBadge();
-    fetchRefreshToken();
     loadWeather();
     loadNews();
 
