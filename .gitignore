@@ -47,4 +47,5 @@ graphify-out/
 dist/
 build/
 frontend/dist/
+!frontend/dist/output.css
 *.egg-info/
