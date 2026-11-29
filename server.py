@@ -147,6 +147,17 @@ class NewsAPIRequestHandler(http.server.SimpleHTTPRequestHandler):
         # HSTS — sadece HTTPS'li Render domaini için
         self.send_header("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
 
+        # Tarayıcı özelliklerine erişimi kısıtla (kamera, mikrofon, konum vb. kullanılmıyor)
+        self.send_header(
+            "Permissions-Policy",
+            "camera=(), microphone=(), geolocation=(), payment=(), usb=(), "
+            "magnetometer=(), gyroscope=(), accelerometer=(), ambient-light-sensor=()"
+        )
+        # Çapraz-origin pencerelerle window nesnesi paylaşımını kısıtla (tabnabbing vb.)
+        self.send_header("Cross-Origin-Opener-Policy", "same-origin")
+        # Sayfaya yalnızca CORP korumalı kaynaklar yerleştirilebilir
+        self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
+
     def _serve_index_with_nonce(self, request_id: str, request_start: float) -> None:
         """Serve frontend/index.html with a per-request CSP nonce injected into the inline <script> tag.
 
