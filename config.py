@@ -32,6 +32,8 @@ class RSSFeedConfig:
         "Cumhuriyet": "https://www.cumhuriyet.com.tr/rss/son_dakika.xml",
         "Bloomberg HT": "https://www.bloomberght.com/rss",
         "Ekonomim": "https://www.ekonomim.com/rss",
+        "Haber Milas": "https://habermilas.com/rss",
+ 
     })
     max_per_source: int = int(os.getenv("MAX_PER_SOURCE", "5"))
     request_timeout: int = 10
